@@ -6,11 +6,12 @@ Brother does not offer macOS support for the PT-2100: there is no Mac driver, an
 P-touch Editor for Mac does not list the printer. This project makes the printer
 usable on a Mac, so that a device that works fine is not thrown away.
 
-Status: experimental, one developer, one printer. On an Apple Silicon Mac,
-P-touch Editor 5.3.24 prints a test label and its media check detects the
-inserted 6 mm laminated tape, using approach 1 below. Other tape widths and
-cutting have not been tested. Approach 2 is not working yet. Not affiliated with
-Brother.
+Status: experimental, one developer, one printer. On an Apple Silicon Mac
+(macOS 27.2), the unmodified, installed P-touch Editor lists the printer, its media
+check detects the inserted 6 mm laminated tape and a test label prints, using
+approach 2 below. Approach 1 worked first and still works. Other tape widths and
+cutting have not been tested, and the program has not yet been run inside the App
+Sandbox. Not affiliated with Brother.
 
 ## The problem
 
@@ -27,20 +28,20 @@ printing works and Editor's media check detects the inserted tape correctly.
 Two ways to make Editor see a model it supports, and to pass the print job to the
 real PT-2100 unchanged (only the model identity differs):
 
-1. **Today: a small library inside a separate copy of Editor.** It changes the
+1. **A small library inside a separate copy of Editor.** It changes the
    model name, USB product ID and the model code in the printer's status reply
    that Editor sees, so the PT-2100 appears as a PT-P700. The installed Editor is
    never modified; a separate, re-signed copy is built from the user's own
    installed app. This works, but needs that separate copy and may break with
    an Editor update.
-2. **Planned: a synthetic USB device.** A small background program creates a
-   virtual USB host controller with one device that describes itself as a model
-   Editor supports and relays the job and the replies to the real PT-2100. The
-   unmodified, installed Editor then works as it is. This needs Apple's
-   restricted entitlement `com.apple.developer.usb.host-controller-interface`,
-   which is why a request is being made. The program is written as far as the
-   entitlement allows (controller and device bring-up); the transfer handling is
-   not written yet, because it cannot be tested without the entitlement.
+2. **A synthetic USB device (working, in development).** A small background
+   program creates a virtual USB host controller with one device that describes
+   itself as a model Editor supports and relays the job and the replies to the real
+   PT-2100. The unmodified, installed Editor then works as it is. This needs
+   Apple's restricted entitlement `com.apple.developer.usb.host-controller-interface`,
+   which Apple has granted to the developer's team. What is still missing is a
+   proper app around it (menu bar, hot-plugging, error messages) and a test inside
+   the App Sandbox.
 
 ## What it uses and does not use
 
@@ -59,7 +60,9 @@ label printers that Editor for Mac does not list, but only the PT-2100 is tested
 
 ## Distribution
 
-Planned: a paid app on the Mac App Store, based on approach 2 only. Approach 1 is
+Planned: a paid app on the Mac App Store, based on approach 2 only. Whether Apple
+allows the entitlement in a sandboxed Mac App Store app is not yet confirmed.
+Approach 1 is
 a development technique and a personal-use workaround: it works on a copy of
 Brother's app that is built on the user's own Mac from their own installed
 copy, and it is not distributed.
